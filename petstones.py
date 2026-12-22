@@ -259,8 +259,8 @@ if __name__ == "__main__":
     else:
         lan = "--lan" in sys.argv
         threading.Thread(target=refresh, daemon=True).start()
-        print(f"This computer: http://localhost:{PORT}")
+        print(f"This computer: http://localhost:{PORT}", flush=True)
         if lan:
             Handler.key = lan_key()
-            print(f"Other devices: http://{address()}:{PORT}/?key={Handler.key}\nAnyone with that link on your network can see your session and project names.")
+            print(f"Other devices: http://{address()}:{PORT}/?key={Handler.key}\nAnyone with that link on your network can see your session and project names.", flush=True)
         ThreadingHTTPServer(("0.0.0.0" if lan else "127.0.0.1", PORT), Handler).serve_forever()

@@ -56,7 +56,7 @@ python3 petstones.py --lan
 1. Open the link it prints on the phone, on the same Wi-Fi.
 2. Stand the phone sideways on your desk and plug it in.
 3. On Android, turn on "Stay awake" in developer options, so the screen stays on while it charges.
-4. For a full screen, open the link in a kiosk browser app.
+4. Tap the screen once for full screen. Tap again to leave. On an iPhone, use "Add to Home Screen" instead (not tested yet).
 
 Leave the script running on your computer. If the computer sleeps, the phone keeps the last picture and says "Computer offline".
 
@@ -83,4 +83,4 @@ One rule kept this useful: nothing goes on screen unless it stands for something
 
 ## Credits
 
-Built with three.js (MIT). The typefaces Anton and Figtree use the SIL Open Font License. This is an unofficial project. Claude, Antigravity and Codex belong to their owners, who have not endorsed it.
+MIT licence, see `LICENSE`. Built with three.js (MIT). The typefaces Anton and Figtree use the SIL Open Font License. Their licence texts are in `THIRD-PARTY.txt`. This is an unofficial project. Claude, Antigravity and Codex belong to their owners, who have not endorsed it.

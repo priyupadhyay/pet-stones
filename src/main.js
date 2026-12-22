@@ -51,7 +51,9 @@ let was=0,shift=0,drag=null;
 function live(ms){requestAnimationFrame(live);if(document.hidden||!D||ms-was<31)return;const dt=Math.min(.1,(ms-was)/1000),d=new Date(),h=((d.getHours()+d.getMinutes()/60+shift)%24+24)%24,t=ms/1000;was=ms;fade=Math.min(1,fade+dt);if(!drag)shift=Math.abs(shift)<.02?0:shift*Math.exp(-dt*1.2);
  frame({t,dt,h,clock:pad(Math.floor(h))+':'+pad(Math.floor(h%1*60+.001)),date:d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}),scene:()=>world.shot(t,D,h)})}
 // drag up or down to run the day forwards and back
-root.onpointerdown=e=>drag={y:e.clientY,s:shift};root.onpointermove=e=>{if(drag)shift=clamp(drag.s-(e.clientY-drag.y)/H*24,-12,12)};root.onpointerup=root.onpointercancel=()=>drag=null;
+// a tap, not a drag, goes in and out of full screen
+let down=[0,0];root.onclick=async e=>{if(Math.hypot(e.clientX-down[0],e.clientY-down[1])>12||!root.requestFullscreen)return;try{if(document.fullscreenElement)await document.exitFullscreen();else{await root.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}}catch{}};
+root.onpointerdown=e=>{down=[e.clientX,e.clientY];drag={y:e.clientY,s:shift}};root.onpointermove=e=>{if(drag)shift=clamp(drag.s-(e.clientY-drag.y)/H*24,-12,12)};root.onpointerup=root.onpointercancel=()=>drag=null;
 
 // ---- film: tools/film.mjs asks for one frame at a time. desk: 0 the whole desk, 1 the phone's screen fills the picture
 let studio=null,after=9;
