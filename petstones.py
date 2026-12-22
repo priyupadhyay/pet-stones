@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Stones: shows your AI agents as a small 3D world. Serves the page and the data behind it. Python 3.9+, no packages.
+"""Pet Stones: shows your AI agents as a small 3D world. Serves the page and the data behind it. Python 3.9+, no packages.
 
-  python3 stones.py              open http://localhost:8788 on this computer
-  python3 stones.py --lan        also let other devices on your Wi-Fi open it, with a private link
-  python3 stones.py --print      print the data and stop
-  python3 stones.py --statusline use as the Claude Code status line; saves your weekly limit
+  python3 petstones.py              open http://localhost:8788 on this computer
+  python3 petstones.py --lan        also let other devices on your Wi-Fi open it, with a private link
+  python3 petstones.py --print      print the data and stop
+  python3 petstones.py --statusline use as the Claude Code status line; saves your weekly limit
 
 It reads session names, project folder names, states, tool names and token counts. It never sends prompts or code."""
 import hmac, json, os, pathlib, re, secrets, socket, sqlite3, subprocess, sys, threading, time
@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 HOME, HERE, PORT = pathlib.Path.home(), pathlib.Path(__file__).resolve().parent, 8788
-SAVED = HOME / ".claude/stones-limits.json"
+SAVED = HOME / ".claude/pet-stones-limits.json"
 DOING = {"Read": "Reading", "Grep": "Reading", "Glob": "Reading", "Edit": "Editing", "Write": "Editing", "NotebookEdit": "Editing",
          "Bash": "Running commands", "Monitor": "Running commands", "WebSearch": "Searching the web", "WebFetch": "Searching the web",
          "Agent": "Directing helpers", "Task": "Directing helpers", "Workflow": "Directing helpers", "SendMessage": "Sending a message"}
@@ -234,7 +234,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def lan_key():
     """The same link keeps working after a restart. Delete the file to make a new one."""
-    path = HOME / ".config/stones-key"
+    path = HOME / ".config/pet-stones-key"
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         with os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as f:
@@ -250,7 +250,7 @@ def address():
 
 if __name__ == "__main__":
     if sys.platform == "win32":
-        sys.exit("Stones runs on macOS and Linux. On Windows, only the page with made-up agents works.")
+        sys.exit("Pet Stones runs on macOS and Linux. On Windows, only the page with made-up agents works.")
     if "--statusline" in sys.argv:
         statusline()
     elif "--print" in sys.argv:

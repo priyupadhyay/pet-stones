@@ -1,8 +1,8 @@
-# Stones
+# Pet Stones
 
 ![A phone on a wooden stand beside a laptop. Its screen shows an agent with a red flag that needs you.](docs/dock.jpg)
 
-A dock for your AI coding agents. Put an old phone on your desk, and a small 3D world on its screen shows who is working, who is done, and who needs you. It also runs in any modern browser.
+Remember pet rocks? These ones watch your AI coding agents. Put an old phone on your desk, and a small 3D world on its screen shows who is working, who is done, and who needs you. It also runs in any modern browser.
 
 - Each **character** is one agent session. What it holds is the last tool it used: a keyboard, a pencil, a book, a globe.
 - Each **red rock** is a project. It grows with the tokens written there today.
@@ -26,7 +26,7 @@ Open `dist/index.html`. It shows made-up agents. Drag up or down to run the day 
 ## Show your own agents
 
 ```
-python3 stones.py
+python3 petstones.py
 ```
 
 Open http://localhost:8788. Claude Code sessions on that computer appear by themselves.
@@ -37,7 +37,7 @@ Open http://localhost:8788. Claude Code sessions on that computer appear by them
 | Antigravity CLI | Project, working or idle |
 | Codex, Pi | One character each. "Working" means its log changed in the last 30 seconds |
 
-This works on macOS and Linux, not on Windows. It shows up to seven projects at once; agents that need you or are working come first. The tools don't document these files, so an update can break it. `python3 stones.py --print` shows what it found.
+This works on macOS and Linux, not on Windows. It shows up to seven projects at once; agents that need you or are working come first. The tools don't document these files, so an update can break it. `python3 petstones.py --print` shows what it found.
 
 ## Add your calls and to-dos
 
@@ -50,7 +50,7 @@ The commands in `config.json` run on your computer every minute. Only put in com
 ## Put it on an old phone
 
 ```
-python3 stones.py --lan
+python3 petstones.py --lan
 ```
 
 1. Open the link it prints on the phone, on the same Wi-Fi.
@@ -69,13 +69,13 @@ Anyone on your network who has the link can see your session names, project name
 Claude Code gives plan limits to its status line. Add this to `~/.claude/settings.json`, with your own path. It replaces the status line you have now.
 
 ```json
-{"statusLine": {"type": "command", "command": "python3 /path/to/stones/stones.py --statusline"}}
+{"statusLine": {"type": "command", "command": "python3 /path/to/pet-stones/petstones.py --statusline"}}
 ```
 
 ## Make it yours
 
 - `src/world.js` holds the characters (`KIND`), what they do (`ACT`), the camera shots (`scene`) and the light (`keys`).
-- To add another tool, return its agents from `state()` in `stones.py` with their own `tool` name. They get a plain character until you add one to `KIND`.
+- To add another tool, return its agents from `state()` in `petstones.py` with their own `tool` name. They get a plain character until you add one to `KIND`.
 - `src/demo.js` shows the data the page expects. Any program that returns that shape from `/api/state` can drive it.
 - `src/film.js` is the shot list for the film. `node tools/film.mjs film.mp4` renders it, using Chrome and ffmpeg.
 
