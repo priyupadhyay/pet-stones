@@ -1,0 +1,8 @@
+{
+  "lead": "captain",
+  "calls": ["09:30 Standup"],
+  "piles": [
+    {"label": "to do", "items": {"file": "~/todo.md"}},
+    {"label": "pull requests to review", "items": {"command": "gh search prs --review-requested=@me --state=open --json title --jq '.[].title'"}}
+  ]
+}

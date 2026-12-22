@@ -1,0 +1,1 @@
+{"name":"stones","version":"0.1.0","private":true,"type":"module","scripts":{"build":"node build.mjs"},"dependencies":{"three":"0.188.0"},"devDependencies":{"@fontsource/anton":"^5","@fontsource-variable/figtree":"^5","esbuild":"*","opentype.js":"^2.0.2"}}

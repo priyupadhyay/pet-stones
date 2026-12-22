@@ -1,0 +1,22 @@
+// Renders the film frame by frame. node tools/film.mjs out.mp4 [fps] | node tools/film.mjs --stills folder 3 8.5 12 (DESK=0 shows them on the phone, on a desk)
+// CHROME is the browser command, for example CHROME="google-chrome". WORK is a folder the browser may write to.
+import {spawn} from 'child_process';import fs from 'fs';import path from 'path';
+const chrome=(process.env.CHROME||'google-chrome').split(' '),work=path.resolve(process.env.WORK||'film-work'),page='file://'+new URL('../dist/index.html',import.meta.url).pathname+'?film',stills=process.argv[2]==='--stills',out=process.argv[stills?3:2],fps=stills?60:+(process.argv[3]||60),N=+(process.env.JOBS||4);
+fs.mkdirSync(work,{recursive:true});const wait=ms=>new Promise(r=>setTimeout(r,ms)),kids=[];
+async function open(n){const dir=path.join(work,'profile-'+process.pid+'-'+n);const p=spawn(chrome[0],[...chrome.slice(1),'--headless=new','--no-first-run','--user-data-dir='+dir,'--remote-debugging-port=0','--use-angle='+(process.env.ANGLE||'gl-egl'),'--ignore-gpu-blocklist','--enable-gpu','--hide-scrollbars','--allow-file-access-from-files','about:blank'],{stdio:'ignore',detached:true});kids.push(p);
+ let port;for(let i=0;i<150&&!port;i++){await wait(100);try{port=fs.readFileSync(path.join(dir,'DevToolsActivePort'),'utf8').split('\n')[0]}catch{}}
+ const tab=(await(await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t=>t.type==='page'),ws=new WebSocket(tab.webSocketDebuggerUrl),calls=new Map;let id=0;await new Promise(r=>ws.onopen=r);
+ ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){calls.get(m.id)(m);calls.delete(m.id)}else if(m.method==='Runtime.exceptionThrown')console.error('page error:',m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text)};
+ const send=(method,params={})=>new Promise((r,x)=>{calls.set(++id,m=>m.error?x(Error(m.error.message)):r(m.result));ws.send(JSON.stringify({id,method,params}))}),run=async s=>{const r=await send('Runtime.evaluate',{expression:s,returnByValue:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description);return r.result.value};
+ await send('Runtime.enable');await send('Emulation.setDeviceMetricsOverride',{width:960,height:540,deviceScaleFactor:2,mobile:false});await send('Page.navigate',{url:page});for(let i=0;i<200&&!await run('!!window.film');i++)await wait(100);
+ return{run,shot:async()=>Buffer.from((await send('Page.captureScreenshot',{format:'jpeg',quality:97})).data,'base64')}}
+const skip=(a,b)=>`for(let i=${a};i<${b};i++)film.frame(i,${fps},false)`;
+try{
+ if(stills){const T=process.argv.slice(4).map(Number).sort((a,b)=>a-b),b=await open(0);let n=0;fs.mkdirSync(out,{recursive:true});for(const t of T){const i=Math.round(t*fps);await b.run(skip(n,i)+`;film.frame(${i},${fps},true${process.env.DESK?','+process.env.DESK:''})`);n=i+1;fs.writeFileSync(path.join(out,String(t).padStart(5,'0')+'.jpg'),await b.shot())}}
+ else{const first=await open(0),total=Math.round(await first.run('film.length')*fps),each=Math.ceil(total/N),started=Date.now();
+  // Every browser plays the whole day from the start, so all of them agree, but draws only its own part.
+  await Promise.all([...Array(N)].map(async(_,n)=>{const b=n?await open(n):first,a=n*each,z=Math.min(total,a+each),ff=spawn(process.env.FFMPEG||'ffmpeg',['-y','-v','error','-f','image2pipe','-c:v','mjpeg','-framerate',fps,'-i','-','-c:v','libx264','-preset','medium','-crf','14','-pix_fmt','yuv420p',path.join(work,`part${n}.mp4`)],{stdio:['pipe','inherit','inherit']});
+   await b.run(skip(0,a));for(let i=a;i<z;i++){await b.run(`film.frame(${i},${fps},true)`);const j=await b.shot();if(!ff.stdin.write(j))await new Promise(r=>ff.stdin.once('drain',r));if(n===0&&i%60===0)console.log(Math.round(100*(i-a)/(z-a))+'%')}ff.stdin.end();await new Promise(r=>ff.on('close',r))}));
+  fs.writeFileSync(path.join(work,'parts.txt'),[...Array(N)].map((_,n)=>`file 'part${n}.mp4'`).join('\n'));
+  await new Promise(r=>spawn(process.env.FFMPEG||'ffmpeg',['-y','-v','error','-f','concat','-i',path.join(work,'parts.txt'),'-c:v','libx264','-profile:v','high','-preset','slow','-crf','17','-maxrate','20M','-bufsize','30M','-pix_fmt','yuv420p','-movflags','+faststart',out],{stdio:'inherit'}).on('close',r));console.log(total+' frames in '+Math.round((Date.now()-started)/1000)+'s')}
+}finally{for(const p of kids)try{process.kill(-p.pid)}catch{}}process.exit(0);
